@@ -2,163 +2,115 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Crypto Shop</title>
-<script src="https://telegram.org"></script>
-
-  <script src="https://jsdelivr.net"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Магазин</title>
   <style>
-    :root {
-      --bg: var(--tg-theme-bg-color, #18181b);
-      --sec-bg: var(--tg-theme-secondary-bg-color, #27272a);
-      --text: var(--tg-theme-text-color, #ffffff);
-      --hint: var(--tg-theme-hint-color, #a1a1aa);
-      --btn: var(--tg-theme-button-color, #2563eb);
-      --btn-text: var(--tg-theme-button-text-color, #ffffff);
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    h1 { margin: 0; font-size: 22px; }
-    .btn { background: var(--btn); color: var(--btn-text); border: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; width: 100%; }
-    .btn-small { width: auto; padding: 8px 12px; }
-    .btn-danger { background: #dc2626; margin-top: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .card { background: var(--sec-bg); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
-    .card img { width: 100%; height: 140px; object-fit: cover; background: #3f3f46; }
-    .card-body { padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
-    .desc { font-size: 12px; color: var(--hint); margin-bottom: 8px; }
-    .price { font-weight: 700; font-size: 16px; margin-bottom: 8px; color: #22c55e; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); padding: 16px; align-items: center; justify-content: center; z-index: 100; }
-    .modal-box { background: var(--sec-bg); padding: 20px; border-radius: 16px; width: 100%; max-width: 400px; }
-    input, textarea { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #3f3f46; background: var(--bg); color: var(--text); font-size: 14px; }
-    .hidden { display: none !important; }
+    body { font-family: -apple-system, sans-serif; background: #18181b; color: #fff; padding: 16px; margin: 0; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    button { background: #2563eb; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: bold; font-size: 14px; }
+    .card { background: #27272a; padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+    .card img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+    input { width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid #444; background: #000; color: #fff; box-sizing: border-box; font-size: 15px; }
+    #form { display: none; background: #27272a; padding: 14px; border-radius: 12px; margin-bottom: 16px; }
   </style>
 </head>
 <body>
-
-  <div class="header">
-    <h1>🛍 Магазин</h1>
-    <button id="adminAddBtn" class="btn btn-small hidden" onclick="openModal()">+ Товар</button>
+  <div class="top">
+    <h2 style="margin:0">🛍 Магазин</h2>
+    <button id="addBtn" style="display:none" onclick="document.getElementById('form').style.display='block'">+ Товар</button>
   </div>
 
-  <div id="productsGrid" class="grid">Завантаження товарів...</div>
-
-  <div id="addModal" class="modal">
-    <div class="modal-box">
-      <h3 style="margin-top:0">Новий товар</h3>
-      <input type="text" id="pTitle" placeholder="Назва товару">
-      <input type="number" id="pPrice" step="0.01" placeholder="Ціна в USDT (напр. 10)">
-      <textarea id="pDesc" rows="2" placeholder="Опис товару"></textarea>
-      <input type="file" id="pImage" accept="image/*">
-      <button class="btn" id="saveBtn" onclick="addProduct()">Опублікувати</button>
-      <button class="btn btn-danger" onclick="closeModal()">Скасувати</button>
-    </div>
+  <div id="form">
+    <input id="t" placeholder="Назва товару">
+    <input id="p" type="number" step="0.01" placeholder="Ціна (USDT)">
+    <input id="d" placeholder="Опис">
+    <input id="f" type="file" accept="image/*">
+    <button onclick="save()" id="sBtn">Зберегти</button>
+    <button style="background:#dc2626" onclick="document.getElementById('form').style.display='none'">Закрити</button>
   </div>
+
+  <div id="list">Завантаження...</div>
 
   <script>
-    const ADMIN_ID = 2093020858;
-    const SUPABASE_URL = 'https:// bbmyxqltiylkwfbvtjig.supabase.co.';
-    const SUPABASE_KEY = 'sb_publishable_4-k0mv2thw5x016eQrEK2A_gsAydxgO';
-    const CRYPTO_BOT_TOKEN = '711989:AAPRTBY1LTGPdGnl46zzkOj2d1u6K0W40RF';
-    const CURRENCY = 'USDT';
+    const H = 'https://';
+    const ADMIN = 2093020858;
+    const KEY = 'sb_publishable_4-k0mv2thw5x016eQrEK2A_gsAydxgO';
+    const C_TOKEN = '711989:AAPRTBY1LTGPdGnl46zzkOj2d1u6K0W40RF';
 
-    const tg = window.Telegram.WebApp;
-    tg.expand();
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const currentUserId = tg.initDataUnsafe?.user?.id;
-
-    if (currentUserId === ADMIN_ID) {
-      document.getElementById('adminAddBtn').classList.remove('hidden');
+    function addLib(u) {
+      return new Promise(r => {
+        const s = document.createElement('script');
+        s.src = H + u; s.onload = r; s.onerror = r;
+        document.head.appendChild(s);
+      });
     }
 
-    async function loadProducts() {
-      const { data, error } = await sb.from('products').select('*').order('id', { ascending: false });
-      const grid = document.getElementById('productsGrid');
-      if (error) { grid.innerHTML = 'Помилка завантаження'; return; }
-      if (!data.length) { grid.innerHTML = 'Товарів поки немає'; return; }
+    let sb, tg, uid;
 
-      grid.innerHTML = data.map(p => `
+    async function start() {
+      await addLib('telegram.org/js/telegram-web-app.js');
+      await addLib('cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+
+      tg = window.Telegram?.WebApp;
+      if (tg) tg.expand();
+      uid = tg?.initDataUnsafe?.user?.id;
+
+      if (uid === ADMIN || !uid) document.getElementById('addBtn').style.display = 'block';
+      sb = window.supabase.createClient(H + 'bbmyxqltiylkwfbvtjig.supabase.co', KEY);
+      load();
+    }
+
+    async function load() {
+      const { data, error } = await sb.from('products').select('*').order('id', { ascending: false });
+      const el = document.getElementById('list');
+      if (error) { el.innerText = 'Помилка бази: ' + error.message; return; }
+      if (!data.length) { el.innerText = 'Товарів поки немає'; return; }
+      el.innerHTML = data.map(x => `
         <div class="card">
-          <img src="${p.image_url || 'https://placehold.co'}" alt="">
-          <div class="card-body">
-            <div>
-              <div class="title">${p.title}</div>
-              <div class="desc">${p.description || ''}</div>
-            </div>
-            <div>
-              <div class="price">${p.price} ${CURRENCY}</div>
-              <button class="btn" onclick="buyProduct('${p.title}', ${p.price})">Купити</button>
-              ${currentUserId === ADMIN_ID ? `<button class="btn btn-danger" onclick="deleteProduct(${p.id})">Видалити</button>` : ''}
-            </div>
-          </div>
+          ${x.image_url ? `<img src="${x.image_url}">` : ''}
+          <h3 style="margin:0 0 6px">${x.title} — ${x.price} USDT</h3>
+          <p style="margin:0 0 10px;color:#aaa">${x.description || ''}</p>
+          <button onclick="buy('${x.title}', ${x.price})">Купити</button>
+          ${(uid === ADMIN || !uid) ? `<button style="background:#dc2626" onclick="del(${x.id})">Видалити</button>` : ''}
         </div>
       `).join('');
     }
 
-    function openModal() { document.getElementById('addModal').style.display = 'flex'; }
-    function closeModal() { document.getElementById('addModal').style.display = 'none'; }
-
-    async function addProduct() {
-      const title = document.getElementById('pTitle').value.trim();
-      const price = parseFloat(document.getElementById('pPrice').value);
-      const description = document.getElementById('pDesc').value.trim();
-      const file = document.getElementById('pImage').files[0];
-
-      if (!title || !price) return alert('Вкажи назву та ціну!');
-      const btn = document.getElementById('saveBtn');
-      btn.disabled = true; btn.innerText = 'Завантаження...';
-
+    async function save() {
+      const title = document.getElementById('t').value;
+      const price = parseFloat(document.getElementById('p').value);
+      const description = document.getElementById('d').value;
+      const file = document.getElementById('f').files[0];
+      if (!title || !price) return alert('Введи назву і ціну');
+      document.getElementById('sBtn').innerText = 'Завантаження...';
       let image_url = '';
       if (file) {
-        const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
-        const { error: upErr } = await sb.storage.from('images').upload(fileName, file);
-        if (!upErr) {
-          const { data: urlData } = sb.storage.from('images').getPublicUrl(fileName);
-          image_url = urlData.publicUrl;
-        }
+        const name = Date.now() + '.jpg';
+        const { error } = await sb.storage.from('images').upload(name, file);
+        if (!error) image_url = sb.storage.from('images').getPublicUrl(name).data.publicUrl;
       }
-
       await sb.from('products').insert([{ title, price, description, image_url }]);
-      btn.disabled = false; btn.innerText = 'Опублікувати';
-      closeModal();
-      loadProducts();
+      document.getElementById('sBtn').innerText = 'Зберегти';
+      document.getElementById('form').style.display = 'none';
+      load();
     }
 
-    async function deleteProduct(id) {
-      if (!confirm('Видалити цей товар?')) return;
+    async function del(id) {
       await sb.from('products').delete().eq('id', id);
-      loadProducts();
+      load();
     }
 
-    async function buyProduct(title, price) {
-      try {
-        const res = await fetch('https://crypt.bot', {
-          method: 'POST',
-          headers: {
-            'Crypto-Pay-API-Token': CRYPTO_BOT_TOKEN,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            asset: CURRENCY,
-            amount: price.toString(),
-            description: `Оплата: ${title}`
-          })
-        });
-        const json = await res.json();
-        if (json.ok && json.result.pay_url) {
-          tg.openTelegramLink(json.result.pay_url);
-        } else {
-          alert('Помилка створення рахунку: ' + JSON.stringify(json));
-        }
-      } catch (e) {
-        alert('Помилка з’єднання з CryptoBot');
-      }
+    async function buy(title, price) {
+      const r = await fetch(H + 'pay.crypt.bot/api/createInvoice', {
+        method: 'POST',
+        headers: { 'Crypto-Pay-API-Token': C_TOKEN, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ asset: 'USDT', amount: String(price), description: title })
+      });
+      const j = await r.json();
+      if (j.ok) tg ? tg.openTelegramLink(j.result.pay_url) : window.open(j.result.pay_url);
+      else alert('Помилка: ' + JSON.stringify(j));
     }
 
-    loadProducts();
+    start();
   </script>
 </body>
-</html>
