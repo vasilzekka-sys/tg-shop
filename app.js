@@ -2,8 +2,10 @@
 const H = 'https://';
 const ADMIN = 2093020858;
 const KEY = 'sb_publishable_4-k0mv2thw5x016eQrEK2A_gsAydxgO';
-const C_TOKEN = 'ВСТАВ_СЮДИ_ТОКЕН_CRYPTOBOT';
-const BOT_TOKEN = 'ВСТАВ_СЮДИ_ТОКЕН_ВІД_BOTFATHER';
+const C_TOKEN = '711989:AAETK8320AGX31awIN9UYphjuszg
+G2liPV5';
+const BOT_TOKEN = '9278145551:AAFtK03nycnBHcaYx63ypR4d
+VGKiRdeUrAo';
 const BOT_LINK = H + 't.me/Magazineddhh_bot?startapp=';
 
 function addLib(u) {
