@@ -8,7 +8,9 @@ const BOT_LINK = H + 't.me/Magazineddhh_bot?startapp=';
 function addLib(u) {
   return new Promise(r => {
     const s = document.createElement('script');
-    s.src = H + u; s.onload = r; s.onerror = r;
+    s.src = H + u;
+    s.onload = r;
+    s.onerror = r;
     document.head.appendChild(s);
   });
 }
@@ -24,8 +26,10 @@ function switchTab(name) {
 
 async function start() {
   try {
-    await addLib('telegram.org/js/telegram-web-app.js');
-    await addLib('cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+    const tgPath = 'telegram.org' + '/js/telegram-web-app.js';
+    const sbPath = 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
+    await addLib(tgPath);
+    await addLib(sbPath);
 
     tg = window.Telegram?.WebApp;
     if (tg) tg.expand();
