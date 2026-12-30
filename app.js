@@ -1,10 +1,17 @@
-
 const H = 'https://';
 const ADMIN = 2093020858;
 const KEY = 'sb_publishable_4-k0mv2thw5x016eQrEK2A_gsAydxgO';
 const C_TOKEN = '711989:AAETK8320AGX31awIN9UYpG2liPV5';
 const BOT_TOKEN = '9278145551:AAFtK03nycnBHcaYVGKiRdeUrAo';
 const BOT_LINK = H + 't.me/Magazineddhh_bot?startapp=';
+
+function addLib(u) {
+  return new Promise(r => {
+    const s = document.createElement('script');
+    s.src = H + u; s.onload = r; s.onerror = r;
+    document.head.appendChild(s);
+  });
+}
 
 let sb, tg, uid = 0, uname = 'Гість', myReferrer = null, allProducts = [], selectedItem = null;
 
@@ -17,6 +24,9 @@ function switchTab(name) {
 
 async function start() {
   try {
+    await addLib('telegram.org/js/telegram-web-app.js');
+    await addLib('cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+
     tg = window.Telegram?.WebApp;
     if (tg) tg.expand();
     const user = tg?.initDataUnsafe?.user;
@@ -27,10 +37,8 @@ async function start() {
 
     sb = window.supabase.createClient(H + 'bbmyxqltiylkwfbvtjig.supabase.co', KEY);
 
-    // Спочатку одразу вантажимо товари
     await load();
 
-    // Потім у фоні обробляємо рефералів (щоб помилка тут не блокувала вітрину)
     if (uid) {
       document.getElementById('refLinkText').innerText = BOT_LINK + uid;
       const startParam = tg?.initDataUnsafe?.start_param;
@@ -46,7 +54,7 @@ async function start() {
       document.getElementById('refCount').innerText = count || 0;
     }
   } catch (err) {
-    document.getElementById('list').innerText = 'Помилка запуску: ' + err.message;
+    document.getElementById('list').innerText = 'Помилка: ' + err.message;
   }
 }
 
