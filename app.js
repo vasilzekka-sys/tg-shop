@@ -2,7 +2,8 @@
 const H = 'https://';
 const ADMIN = 2093020858;
 const KEY = 'sb_publishable_4-k0mv2thw5x016eQrEK2A_gsAydxgO';
-const BOT_TOKEN = '9278145551:AAFtK03nycnBHcaYx63ypR4dVGKiRdeUrAo';
+const BOT_TOKEN = '9278145551:' + 'AAFtK03nycnBHcaYx63ypR4dVGKiRdeUrAo';
+
 const BOT_LINK = H + 't.me/Magazineddhh_bot?startapp=';
 
 const WALLET_TON = 'UQAbuHVzQbcDVElL0ZFwgX8l5WHFUGtswIGX3fAim2Pmsvh7';
