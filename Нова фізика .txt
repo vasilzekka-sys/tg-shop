@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Маркетплейс</title>
+  <link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+  <div id="tabShop" class="tab active">
+    <div class="top">
+      <h2 style="margin:0">🛍 Маркетплейс</h2>
+      <button onclick="document.getElementById('addModal').style.display='flex'">+ Продати</button>
+    </div>
+    <input class="search" id="searchInput" oninput="renderProducts()" placeholder="🔍 Пошук товарів...">
+    <div class="cats">
+      <button class="cat-btn active" onclick="setCat('Усі', this)">Усі</button>
+      <button class="cat-btn" onclick="setCat('Обране', this)">❤️ Обране</button>
+      <button class="cat-btn" onclick="setCat('Електроніка', this)">📱 Електроніка</button>
+      <button class="cat-btn" onclick="setCat('Одяг', this)">👕 Одяг</button>
+      <button class="cat-btn" onclick="setCat('Цифрові / Канали', this)">💎 Канали / Акаунти</button>
+      <button class="cat-btn" onclick="setCat('Аксесуари', this)">⌚ Аксесуари</button>
+      <button class="cat-btn" onclick="setCat('Інше', this)">📦 Інше</button>
+    </div>
+    <div id="list" class="grid">Завантаження...</div>
+  </div>
+
+  <div id="tabOrders" class="tab">
+    <div class="top">
+      <h2 style="margin:0">📦 Угоди та P2P</h2>
+      <button class="btn-green" onclick="document.getElementById('p2pModal').style.display='flex'">🤝 + P2P Угода</button>
+    </div>
+    <div id="ordersList">Завантаження угод...</div>
+  </div>
+
+  <div id="tabRef" class="tab">
+    <h2 style="margin-top:0">👥 Реферали та Бонуси</h2>
+    <div style="display:flex;gap:10px">
+      <div class="stat-box" style="flex:1">
+        <div style="color:#a1a1aa;font-size:12px">Запрошено друзів</div>
+        <div class="stat-num" id="refCount">0</div>
+      </div>
+      <div class="stat-box" style="flex:1">
+        <div style="color:#a1a1aa;font-size:12px">Мій об'єм (USDT)</div>
+        <div class="stat-num" id="myVolume">0</div>
+      </div>
+    </div>
+    <div class="card order-card">
+      <h3 style="margin-top:0">💸 Заробляй 0.5% з кожної угоди</h3>
+      <p style="color:#ccc;font-size:14px;line-height:1.4">Бонус нараховується після того, як запрошений покупець отримає товар або послугу й завершить угоду!</p>
+      <div class="ref-link" id="refLinkText">Завантаження посилання...</div>
+      <button class="btn-full btn-green" onclick="copyRef()">📋 Скопіювати посилання</button>
+    </div>
+    <div class="card order-card">
+      <div class="badge">🏆 Щотижнева акція</div>
+      <h3 style="margin:4px 0 6px">Бонус за об'єм торгів</h3>
+      <p style="color:#ccc;font-size:14px;line-height:1.4;margin:0">Враховуються тільки <b>завершені угоди</b>! Щосуботи топ-3 продавці та покупці отримують бонус у USDT та тиждень без комісії.</p>
+    </div>
+  </div>
+
+  <div id="tabRules" class="tab">
+    <h2 style="margin-top:0">🛡 Правила та Гарант</h2>
+    <div class="card order-card">
+      <h4 style="margin:0 0 6px;color:#f87171">🚫 Заборонені товари та послуги</h4>
+      <p style="color:#ccc;font-size:13px;line-height:1.4;margin:0 0 12px">Суворо заборонено виставляти: <b>зброю, боєприпаси, психотропні речовини, документи, банківські картки/дропи, матеріали 18+, крадені акаунти та шахрайські схеми</b>. Усі оголошення проходять премодерацію. Порушники блокуються назавжди.</p>
+      <h4 style="margin:0 0 6px">1. Комісія гаранта</h4>
+      <p style="color:#ccc;font-size:13px;margin:0 0 12px">Послуга безпечної угоди (товари та P2P) коштує <b>0.1 USDT + 2.5%</b> від суми.</p>
+      <h4 style="margin:0 0 6px">2. Як працює безпечна угода?</h4>
+      <p style="color:#ccc;font-size:13px;margin:0">Покупець оплачує гаранту -> Гарант підтверджує оплату -> Продавець відправляє товар або передає послугу -> Покупець тисне «Отримано».</p>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button id="navShop" class="active" onclick="switchTab('Shop')">🛍 Вітрина</button>
+    <button id="navOrders" onclick="switchTab('Orders')">📦 Угоди / P2P</button>
+    <button id="navRef" onclick="switchTab('Ref')">👥 Бонуси</button>
+    <button id="navRules" onclick="switchTab('Rules')">🛡 Правила</button>
+  </div>
+
+  <div id="addModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin-top:0">Виставити товар</h3>
+      <input id="t" placeholder="Назва товару">
+      <select id="c">
+        <option value="Електроніка">📱 Електроніка</option>
+        <option value="Одяг">👕 Одяг</option>
+        <option value="Цифрові / Канали">💎 Канали / Акаунти</option>
+        <option value="Аксесуари">⌚ Аксесуари</option>
+        <option value="Інше">📦 Інше</option>
+      </select>
+      <input id="p" type="number" step="0.01" placeholder="Ціна (USDT)">
+      <input id="d" placeholder="Опис та стан товару">
+      <div style="font-size:12px;color:#a1a1aa;margin-bottom:4px">Додайте до 3 фотографій:</div>
+      <input id="f" type="file" accept="image/*" multiple>
+      <label class="check-row">
+        <input type="checkbox" id="agreeRules">
+        <span>Підтверджую, що мій товар не входить до списку заборонених правилами майданчика.</span>
+      </label>
+      <button class="btn-full" onclick="save()" id="sBtn">Опублікувати</button>
+      <button class="btn-full btn-red" onclick="document.getElementById('addModal').style.display='none'">Закрити</button>
+    </div>
+  </div>
+
+  <div id="galleryModal" class="modal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-box viewer-box">
+      <h3 id="viewerTitle" style="margin:0 0 8px;font-size:16px"></h3>
+      <img id="viewerImg" src="">
+      <div class="viewer-nav" id="viewerNav">
+        <button class="btn-gray" onclick="stepPhoto(-1)">◀ Назад</button>
+        <span id="viewerCounter" style="font-size:13px;color:#ccc">1 / 1</span>
+        <button class="btn-gray" onclick="stepPhoto(1)">Вперед ▶</button>
+      </div>
+      <p id="viewerDesc" style="font-size:13px;color:#ccc;text-align:left;margin:6px 0 10px"></p>
+      <button class="btn-full btn-green" id="viewerBuyBtn">Купити</button>
+      <button class="btn-full btn-red" onclick="document.getElementById('galleryModal').style.display='none'">Закрити</button>
+    </div>
+  </div>
+
+  <div id="p2pModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin-top:0">🤝 Нова P2P-угода</h3>
+      <p style="font-size:12px;color:#a1a1aa;margin-top:0">Для купівлі каналів, акаунтів, реклами чи послуг напряму через гаранта.</p>
+      <input id="p2pSeller" placeholder="@username продавця (напр. @ivan)">
+      <input id="p2pTitle" placeholder="Предмет угоди (напр. Telegram-канал)">
+      <input id="p2pPrice" type="number" step="0.01" oninput="calcP2pFee()" placeholder="Сума угоди (USDT)">
+      <div id="p2pFeeInfo" style="font-size:13px;color:#93c5fd;margin-bottom:10px"></div>
+      <input id="p2pTerms" placeholder="Умови передачі / куди надіслати">
+      <button class="btn-full btn-green" onclick="createP2pOrder()" id="p2pBtn">Створити та оплатити</button>
+      <button class="btn-full btn-red" onclick="document.getElementById('p2pModal').style.display='none'">Скасувати</button>
+    </div>
+  </div>
+
+  <div id="orderModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin-top:0" id="orderTitle">Оформлення замовлення</h3>
+      <div id="feeInfo" style="font-size:13px;color:#93c5fd;margin-bottom:10px"></div>
+      <input id="oName" placeholder="Прізвище та Ім'я отримувача">
+      <input id="oPhone" type="tel" placeholder="Номер телефону (+380...)">
+      <select id="oPost">
+        <option value="Нова Пошта">Нова Пошта</option>
+        <option value="Укрпошта">Укрпошта</option>
+      </select>
+      <input id="oCity" placeholder="Місто / Село та область">
+      <input id="oBranch" placeholder="Номер відділення або поштомату">
+      <button class="btn-full" onclick="confirmOrder()" id="payBtn">Оплатити через гаранта</button>
+      <button class="btn-full btn-red" onclick="document.getElementById('orderModal').style.display='none'">Скасувати</button>
+    </div>
+  </div>
+
+  <div id="chatModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin-top:0" id="chatTitle">💬 Чат угоди</h3>
+      <div class="chat-box" id="chatBox">Завантаження...</div>
+      <input id="chatInput" placeholder="Написати повідомлення (ТТН, умови)...">
+      <button class="btn-full" onclick="sendChatMsg()">Надіслати</button>
+      <button class="btn-full btn-red" onclick="document.getElementById('chatModal').style.display='none'">Закрити</button>
+    </div>
+  </div>
+
+  <div id="reviewModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin-top:0">⭐ Оцініть продавця</h3>
+      <select id="revStars">
+        <option value="5">⭐⭐⭐⭐⭐ (5 - Відмінно)</option>
+        <option value="4">⭐⭐⭐⭐ (4 - Добре)</option>
+        <option value="3">⭐⭐⭐ (3 - Нормально)</option>
+        <option value="2">⭐⭐ (2 - Погано)</option>
+        <option value="1">⭐ (1 - Жахливо)</option>
+      </select>
+      <input id="revText" placeholder="Ваш відгук про угоду та продавця...">
+      <button class="btn-full btn-green" onclick="submitReview()">Залишити відгук</button>
+      <button class="btn-full btn-gray" onclick="document.getElementById('reviewModal').style.display='none'">Пропустити</button>
+    </div>
+  </div>
+
+  <script src="app.js?v=23"></script>
+</body>
+</html>
